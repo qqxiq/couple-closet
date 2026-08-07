@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>情侣电子衣柜</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background:#FFF5F7;color:#333;font-size:14px;-webkit-tap-highlight-color:transparent;padding-bottom:calc(90px + env(safe-area-inset-bottom));overflow-x:hidden}
+
+.header{position:sticky;top:0;z-index:200;background:linear-gradient(135deg,#FF6B8A,#FF8FA3);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:18px;font-weight:600}
+.header .sub{font-size:12px;opacity:.85;cursor:pointer}
+
+.user-switch{display:flex;background:#fff;border-radius:30px;padding:3px;margin:12px 16px;box-shadow:0 2px 8px rgba(255,107,138,.1)}
+.user-switch .tab{flex:1;text-align:center;padding:10px 0;border-radius:28px;font-size:14px;font-weight:500;color:#999;cursor:pointer;transition:.3s}
+.user-switch .tab.active{background:linear-gradient(135deg,#FF6B8A,#FF8FA3);color:#fff;font-weight:bold}
+
+.cat-scroll{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-scroll::after{content:'';flex-shrink:0;width:8px}
+.cat-chip{flex-shrink:0;padding:8px 18px;border-radius:20px;font-size:13px;background:#fff;color:#666;border:1px solid #f0f0f0;cursor:pointer;transition:.2s}
+.cat-chip.active{background:#FFF0F3;color:#FF6B8A;border-color:#FF6B8A;font-weight:600}
+
+.stats{display:flex;margin:0 16px 12px}
+.stat-card{flex:1;text-align:center;background:#fff;border-radius:16px;padding:14px 8px;margin:0 4px;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.stat-card .num{font-size:24px;font-weight:bold;color:#FF6B8A}
+.stat-card .lbl{font-size:11px;color:#999;margin-top:2px}
+
+.grid2{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px}
+.cloth-card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;transition:.2s;position:relative}
+.cloth-card:active{transform:scale(.97)}
+.cloth-card .img-wrap{width:100%;position:relative;padding-bottom:133%;overflow:hidden;background:#f5f5f5}
+.cloth-card .img-wrap img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.cloth-card .info{padding:8px 10px}
+.cloth-card .name{font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cloth-card .cat-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;background:#FFF0F3;color:#FF6B8A;margin-top:4px}
+.cloth-card .del-btn{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;border:none;font-size:14px;line-height:24px;text-align:center;cursor:pointer;opacity:0;transition:.2s}
+.cloth-card:hover .del-btn,.cloth-card .del-btn.show{opacity:1}
+.cloth-card.sel{box-shadow:0 0 0 3px #FF6B8A}
+.cloth-card.sel::after{content:'✓';position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:#FF6B8A;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
+
+.outfit-card{background:#fff;border-radius:16px;margin:0 16px 12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;transition:.2s}
+.outfit-card:active{transform:scale(.98)}
+.outfit-card .oh{display:flex;align-items:center;justify-content:space-between}
+.outfit-card .on{font-size:16px;font-weight:600}
+.outfit-card .om{font-size:11px;color:#aaa}
+.outfit-thumbs{display:flex;gap:6px;margin:10px 0;overflow-x:auto;padding-bottom:4px}
+.outfit-thumbs img{width:72px;height:96px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#f5f5f5;display:block}
+.outfit-thumbs .more{flex-shrink:0;width:72px;height:96px;border-radius:8px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#ccc}
+
+.rating-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.rating-num{font-size:16px;color:#FF6B8A;font-weight:700}
+.rating-cnt{font-size:11px;color:#ccc}
+.nor{font-size:12px;color:#ccc;margin-top:6px}
+
+.score-range{width:100%;margin:8px 0;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;background:linear-gradient(to right,#FF6B8A,#FFB800);outline:none}
+.score-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:#FF6B8A;box-shadow:0 2px 8px rgba(255,107,138,.4);cursor:pointer}
+.score-range::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#FF6B8A;border:none;box-shadow:0 2px 8px rgba(255,107,138,.4);cursor:pointer}
+.score-input-row{display:flex;align-items:center;gap:10px}
+.score-input-row input[type=number]{width:72px;padding:8px;border:1px solid #eee;border-radius:10px;font-size:18px;font-weight:700;text-align:center;color:#FF6B8A;outline:none;background:#fafafa}
+.score-input-row input[type=number]:focus{border-color:#FF6B8A;background:#fff}
+.score-input-row .sc-label{font-size:13px;color:#999}
+
+.dual-r{display:flex;gap:12px;margin-top:8px}
+.dual-r .rr{flex:1;background:#fafafa;border-radius:12px;padding:12px;text-align:center}
+.dual-r .rr .rn{font-size:12px;color:#999;margin-bottom:4px}
+.dual-r .rr .rs{font-size:22px;font-weight:bold;color:#FF6B8A}
+
+.empty{text-align:center;padding:60px 20px;color:#ccc}
+.empty .icon{font-size:60px;margin-bottom:12px}
+.empty .txt{font-size:14px;color:#999}
+
+.fab{position:fixed;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#FF6B8A,#FF8FA3);color:#fff;border:none;font-size:28px;cursor:pointer;box-shadow:0 6px 20px rgba(255,107,138,.4);z-index:300;display:flex;align-items:center;justify-content:center;transition:.2s}
+.fab:active{transform:scale(.9)}
+
+.modal-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-height:85vh;overflow-y:auto;padding:20px 16px 30px;animation:su .3s}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-size:17px;font-weight:bold;margin-bottom:16px;text-align:center}
+
+.f-group{margin-bottom:16px}
+.f-label{font-size:13px;font-weight:600;color:#555;margin-bottom:6px;display:block}
+.f-input{width:100%;padding:12px;border:1px solid #eee;border-radius:12px;background:#f8f8f8;font-size:14px;outline:none}
+.f-input:focus{border-color:#FF6B8A;background:#fff}
+.f-textarea{width:100%;padding:12px;border:1px solid #eee;border-radius:12px;background:#f8f8f8;font-size:14px;min-height:80px;resize:vertical;outline:none}
+
+.upload-zone{width:100%;position:relative;padding-bottom:100%;max-width:280px;max-height:280px;margin:0 auto 16px;border:2px dashed #FFB8C6;border-radius:16px;cursor:pointer;background:#fff;overflow:hidden}
+.upload-zone>*:not(img){position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:90%}
+.upload-zone .icon{font-size:48px;margin-bottom:8px;display:block}
+.upload-zone .txt{font-size:14px;color:#FF6B8A;display:block}
+.upload-zone .hint{font-size:11px;color:#ccc;display:block}
+.upload-zone img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
+
+.cat-grid{display:flex;flex-wrap:wrap;gap:8px}
+.cat-grid .c{flex:0 0 calc(25% - 6px);text-align:center;padding:12px 4px;border-radius:12px;background:#f8f8f8;border:2px solid transparent;cursor:pointer;transition:.2s}
+.cat-grid .c.sel{background:#FFF0F3;border-color:#FF6B8A}
+.cat-grid .c .ci{font-size:32px}
+.cat-grid .c .cn{font-size:11px;color:#666;margin-top:2px}
+.cat-grid .c.sel .cn{color:#FF6B8A;font-weight:600}
+
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:30px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;text-align:center}
+.btn:active{opacity:.85}
+.btn-p{background:linear-gradient(135deg,#FF6B8A,#FF8FA3);color:#fff}
+.btn-d{background:#fff;color:#E74C3C;border:1px solid #E74C3C}
+.btn-g{background:#f0f0f0;color:#999}
+
+.confirm-bar{position:fixed;bottom:0;left:0;right:0;z-index:600;background:#fff;padding:16px;box-shadow:0 -4px 16px rgba(0,0,0,.1);display:none;border-radius:16px 16px 0 0}
+.confirm-bar.show{display:block}
+.confirm-bar .msg{text-align:center;font-size:14px;margin-bottom:12px}
+.confirm-bar .acts{display:flex;gap:10px}
+
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:250;display:flex;background:#fff;border-top:1px solid #f0f0f0;padding-bottom:env(safe-area-inset-bottom)}
+.tab-bar .tb{flex:1;text-align:center;padding:8px 0 6px;cursor:pointer;transition:.2s;color:#999}
+.tab-bar .tb.active{color:#FF6B8A}
+.tab-bar .tb .tbi{font-size:24px}
+.tab-bar .tb .tbn{font-size:10px;margin-top:2px}
+
+.sel-bar{position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));left:16px;right:16px;z-index:150;background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 -2px 12px rgba(0,0,0,.1);display:none;align-items:center;justify-content:space-between}
+.sel-bar.show{display:flex}
+.sel-bar .sc{font-size:13px;color:#FF6B8A;font-weight:600}
+.sel-bar .sa{font-size:14px;color:#fff;background:#FF6B8A;padding:8px 24px;border-radius:20px;border:none;cursor:pointer}
+
+.detail-imgs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.detail-imgs img{width:100px;height:133px;object-fit:cover;border-radius:10px;background:#f5f5f5}
+
+.rate-section{margin-top:16px}
+.rate-section .rst{font-size:14px;font-weight:600;margin-bottom:8px}
+.rate-section .rsu{display:block;margin-bottom:12px;background:#fafafa;padding:14px;border-radius:14px}
+.rate-section .rsu .rsu-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.rate-section .rsu .rsu-hd span{font-size:13px;font-weight:600;color:#555;min-width:40px}
+.rate-section .rsu .rsu-val{font-size:28px;font-weight:bold;color:#FF6B8A;text-align:center;margin:8px 0}
+.rate-section .rsc{margin-top:8px}
+.rate-section .rsc input{width:100%;padding:10px;border:1px solid #eee;border-radius:10px;font-size:13px;background:#fafafa;outline:none}
+
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:999;background:rgba(0,0,0,.78);color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;pointer-events:none;opacity:0;transition:opacity .3s}
+.toast.show{opacity:1}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;margin-left:6px}
+.badge.on{background:#e8f5e9;color:#4caf50}
+.badge.off{background:#fff3e0;color:#ff9800}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>💕 情侣电子衣柜</h1>
+  <span class="sub" onclick="showDelMode()" id="delToggle">编辑</span>
+</div>
+
+<div class="user-switch" id="userSwitch">
+  <div class="tab active" onclick="switchUser('me')" id="tabMe">👩 我的</div>
+  <div class="tab" onclick="switchUser('partner')" id="tabPartner">👨 TA的</div>
+</div>
+
+<div class="cat-scroll" id="catScroll"></div>
+<div class="stats" id="stats"></div>
+<div id="content"></div>
+
+<div class="tab-bar">
+  <div class="tb active" onclick="switchTab('wardrobe')" id="tbWardrobe"><div class="tbi">👗</div><div class="tbn">衣柜</div></div>
+  <div class="tb" onclick="switchTab('outfits')" id="tbOutfits"><div class="tbi">🎨</div><div class="tbn">搭配间</div></div>
+</div>
+
+<button class="fab" id="fabBtn" onclick="fabClick()">+</button>
+
+<div class="sel-bar" id="selBar"><span class="sc" id="sc">已选 0 件</span><button class="sa" onclick="createOutfit()">创建搭配</button></div>
+
+<div class="modal-overlay" id="addModal">
+  <div class="modal-sheet">
+    <div class="modal-title">添加衣物</div>
+    <div class="upload-zone" onclick="triggerUpload()" id="uploadZone"><span class="icon">📸</span><span class="txt">点击拍照或从图库选择</span><span class="hint">JPG/PNG，不超过10MB</span></div>
+    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="previewImage(this)">
+    <div class="f-group"><label class="f-label">衣物名称 *</label><input class="f-input" id="cn" placeholder="如：白色T恤、黑色牛仔裤"></div>
+    <div class="f-group"><label class="f-label">分类 *</label><div class="cat-grid" id="catGrid"></div></div>
+    <div class="f-group"><label class="f-label">备注</label><textarea class="f-textarea" id="cnote" placeholder="品牌、颜色、购买时间..."></textarea></div>
+    <div class="f-group"><label class="f-label">归属</label>
+      <div class="user-switch" style="margin:0"><div class="tab active" onclick="setCO('me')" id="aoMe">👩 我的</div><div class="tab" onclick="setCO('partner')" id="aoPartner">👨 TA的</div></div>
+    </div>
+    <button class="btn btn-p" onclick="submitCloth()" id="sb">添加到衣柜</button>
+    <button class="btn btn-g" style="margin-top:8px" onclick="closeAdd()">取消</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="outfitModal">
+  <div class="modal-sheet">
+    <div class="modal-title">创建搭配</div>
+    <div class="f-group"><label class="f-label">搭配名称 *</label><input class="f-input" id="on" placeholder="如：周末约会装、通勤穿搭"></div>
+    <div class="f-group"><label class="f-label">选择衣物（点击选中）</label><div id="op"></div></div>
+    <button class="btn btn-p" onclick="saveOutfit()">💾 保存搭配</button>
+    <button class="btn btn-g" style="margin-top:8px" onclick="closeOutfit()">取消</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-sheet" id="dc"></div>
+</div>
+
+<div class="modal-overlay" id="clothDetailModal">
+  <div class="modal-sheet" id="cdc"></div>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-sheet" id="settingsContent"></div>
+</div>
+
+<div class="confirm-bar" id="confirmBar">
+  <div class="msg" id="confirmMsg"></div>
+  <div class="acts"><button class="btn btn-d" id="confirmBtn">确认删除</button><button class="btn btn-g" onclick="hideConfirm()">取消</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS=[{k:'top',n:'上装',i:'👕'},{k:'bottom',n:'下装',i:'👖'},{k:'dress',n:'连衣裙',i:'👗'},{k:'outerwear',n:'外套',i:'🧥'},{k:'shoes',n:'鞋子',i:'👟'},{k:'bag',n:'包包',i:'👜'},{k:'accessory',n:'配饰',i:'💍'},{k:'other',n:'其他',i:'✨'}];
+
+let S={
+  user: localStorage.getItem('cu')||'me',
+  tab: 'wardrobe',
+  cat: '',
+  clothes: [],
+  outfits: [],
+  delMode: false,
+  clothImg: null, clothCat: '', clothOwner: 'me',
+  selItems: [],
+  confirmType: null, confirmId: null,
+  useAPI: false
+};
+
+// Detect if API is available
+async function detectAPI(){
+  try{
+    const r=await fetch('/api/ping',{signal:AbortSignal.timeout(2000)});
+    if(r.ok){
+      const text=await r.text();
+      // Must return valid JSON with ok:true, not an HTML fallback page
+      try{const d=JSON.parse(text);S.useAPI=!!d.ok}catch(e){S.useAPI=false}
+    }else{S.useAPI=false}
+  }catch(e){S.useAPI=false}
+}
+async function updateBadge(){
+  // Show connection status in header
+}
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+
+// ============ STORAGE (LocalStorage mode) ============
+function ls(k){return JSON.parse(localStorage.getItem(k)||'null')}
+function ss(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+
+function getClothes(owner, cat){
+  let all=ls('clothes')||[];
+  if(owner) all=all.filter(c=>c.owner===owner);
+  if(cat) all=all.filter(c=>c.category===cat);
+  return all.sort((a,b)=>b.created_at?.localeCompare(a.created_at)||0);
+}
+function getAllClothes(){return ls('clothes')||[]}
+function addClothLocal(data){
+  const c={...data,id:uid(),created_at:new Date().toISOString().slice(0,19)};
+  const all=ls('clothes')||[];all.push(c);ss('clothes',all);return c;
+}
+function delClothLocal(id){
+  let all=ls('clothes')||[];all=all.filter(c=>c.id!==id);ss('clothes',all);
+}
+function getOutfitsLocal(){
+  const out=ls('outfits')||[];
+  const clothes=ls('clothes')||[];
+  return out.sort((a,b)=>b.created_at?.localeCompare(a.created_at)||0).map(o=>{
+    const items=(o.items||[]).map(id=>clothes.find(c=>c.id===id)||{id,name:'已删除',image:'',category:''});
+    const ratings=ls('ratings')||[];
+    const ors=ratings.filter(r=>r.outfit_id===o.id);
+    const avg=ors.length>0?Math.round(ors.reduce((s,r)=>s+r.score,0)/ors.length*10)/10:null;
+    return {...o,items,rating_details:ors,avg_score:avg,rating_count:ors.length};
+  });
+}
+function addOutfitLocal(data){
+  const o={...data,id:uid(),created_at:new Date().toISOString().slice(0,19)};
+  const all=ls('outfits')||[];all.push(o);ss('outfits',all);return o;
+}
+function delOutfitLocal(id){
+  let all=ls('outfits')||[];all=all.filter(o=>o.id!==id);ss('outfits',all);
+  let ratings=ls('ratings')||[];ratings=ratings.filter(r=>r.outfit_id!==id);ss('ratings',ratings);
+}
+function rateLocal(oid,rater,score,comment){
+  let ratings=ls('ratings')||[];
+  const idx=ratings.findIndex(r=>r.outfit_id===oid&&r.rater===rater);
+  if(idx>=0){ratings[idx].score=score;ratings[idx].comment=comment||'';ratings[idx].created_at=new Date().toISOString().slice(0,19)}
+  else ratings.push({id:uid(),outfit_id:oid,rater,score,comment:comment||'',created_at:new Date().toISOString().slice(0,19)});
+  ss('ratings',ratings);
+  const ors=ratings.filter(r=>r.outfit_id===oid);
+  return {success:true,avg_score:ors.length>0?Math.round(ors.reduce((s,r)=>s+r.score,0)/ors.length*10)/10:null,rating_count:ors.length};
+}
+
+function getClothRatings(cid){
+  const ratings=ls('cloth_ratings')||[];
+  return ratings.filter(r=>r.cloth_id===cid);
+}
+function rateClothLocal(cid,rater,score,comment){
+  let ratings=ls('cloth_ratings')||[];
+  const idx=ratings.findIndex(r=>r.cloth_id===cid&&r.rater===rater);
+  if(idx>=0){ratings[idx].score=score;ratings[idx].comment=comment||'';ratings[idx].created_at=new Date().toISOString().slice(0,19)}
+  else ratings.push({id:uid(),cloth_id:cid,rater,score,comment:comment||'',created_at:new Date().toISOString().slice(0,19)});
+  ss('cloth_ratings',ratings);
+  const ors=ratings.filter(r=>r.cloth_id===cid);
+  return {success:true,avg_score:ors.length>0?Math.round(ors.reduce((s,r)=>s+r.score,0)/ors.length*10)/10:null,rating_count:ors.length};
+}
+
+// ============ API MODE ============
+async function apiGetClothes(owner,cat){
+  let url='/api/clothes?owner='+owner;
+  if(cat) url+='&category='+cat;
+  const r=await fetch(url);return r.json();
+}
+async function apiAddCloth(data){
+  const r=await fetch('/api/clothes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return r.json()
+}
+async function apiDelCloth(id){await fetch('/api/clothes/'+id,{method:'DELETE'})}
+async function apiGetOutfits(){const r=await fetch('/api/outfits');return r.json()}
+async function apiAddOutfit(data){
+  const r=await fetch('/api/outfits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return r.json()
+}
+async function apiDelOutfit(id){await fetch('/api/outfits/'+id,{method:'DELETE'})}
+async function apiRate(oid,rater,score,comment){
+  const r=await fetch('/api/ratings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({outfit_id:oid,rater,score,comment})});return r.json()
+}
+async function apiRateCloth(cid,rater,score,comment){
+  const r=await fetch('/api/cloth-ratings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cloth_id:cid,rater,score,comment})});return r.json()
+}
+async function apiGetClothRatings(cid){
+  const r=await fetch('/api/cloth-ratings/'+cid);return r.json()
+}
+
+// ============ INIT ============
+async function init(){
+  await detectAPI();
+  switchUser(S.user,false);
+  renderCatScroll();
+  renderCatGrid();
+  renderSettings();
+}
+
+function cn(k){const c=CATS.find(x=>x.k===k);return c?c.n:k}
+function ci(k){const c=CATS.find(x=>x.k===k);return c?c.i:'📦'}
+
+// ============ USER ============
+function switchUser(u,reload=true){
+  S.user=u;localStorage.setItem('cu',u);
+  document.getElementById('tabMe').classList.toggle('active',u==='me');
+  document.getElementById('tabPartner').classList.toggle('active',u==='partner');
+  if(reload) loadAll();
+}
+
+// ============ TAB ============
+function switchTab(t){
+  S.tab=t;
+  document.getElementById('tbWardrobe').classList.toggle('active',t==='wardrobe');
+  document.getElementById('tbOutfits').classList.toggle('active',t==='outfits');
+  document.getElementById('catScroll').style.display=t==='wardrobe'?'flex':'none';
+  document.getElementById('stats').style.display=t==='wardrobe'?'flex':'none';
+  document.getElementById('selBar').classList.remove('show');S.selItems=[];
+  loadAll();
+}
+function fabClick(){S.tab==='wardrobe'?openAdd():openOutfit()}
+
+// ============ CAT SCROLL ============
+function renderCatScroll(){
+  let h='<div class="cat-chip active" onclick="filterCat(\'\')">全部</div>';
+  CATS.forEach(c=>{h+=`<div class="cat-chip" onclick="filterCat('${c.k}')">${c.i} ${c.n}</div>`});
+  document.getElementById('catScroll').innerHTML=h;
+}
+function filterCat(k){
+  S.cat=k;
+  document.querySelectorAll('#catScroll .cat-chip').forEach((ch,i)=>{ch.classList.toggle('active',(i===0?'':CATS[i-1].k)===k)});
+  loadAll();
+}
+
+function renderCatGrid(){
+  let h='';
+  CATS.forEach(c=>{h+=`<div class="c" onclick="selCat('${c.k}')" data-cat="${c.k}"><div class="ci">${c.i}</div><div class="cn">${c.n}</div></div>`});
+  document.getElementById('catGrid').innerHTML=h;
+}
+function selCat(k){S.clothCat=k;document.querySelectorAll('#catGrid .c').forEach(e=>e.classList.toggle('sel',e.dataset.cat===k))}
+
+// ============ LOAD ============
+async function loadAll(){
+  if(S.tab==='wardrobe') await loadWardrobe();
+  else await loadOutfits();
+}
+async function loadWardrobe(){
+  if(S.useAPI){
+    try{const data=await apiGetClothes(S.user,S.cat);S.clothes=data;renderWardrobe();await loadStatsAPI()}catch(e){toast('加载失败')}
+  }else{
+    S.clothes=getClothes(S.user,S.cat);renderWardrobe();loadStatsLocal();
+  }
+}
+async function loadOutfits(){
+  if(S.useAPI){
+    try{S.outfits=await apiGetOutfits();renderOutfits()}catch(e){toast('加载失败')}
+  }else{
+    S.outfits=getOutfitsLocal();renderOutfits();
+  }
+}
+
+async function loadStatsAPI(){
+  try{
+    const data=await apiGetOutfits();
+    const allC=await apiGetClothes('','');
+    const myC=S.clothes;
+    let avg='-';
+    if(data.length>0){const scores=data.filter(o=>o.avg_score).map(o=>o.avg_score);if(scores.length>0)avg=scores.reduce((a,b)=>a+b,0)/scores.length;avg=avg.toFixed(1)}
+    document.getElementById('stats').innerHTML=`<div class="stat-card"><div class="num">${allC.length}</div><div class="lbl">总衣物</div></div><div class="stat-card"><div class="num">${myC.length}</div><div class="lbl">${S.user==='me'?'我的':'TA的'}</div></div><div class="stat-card"><div class="num">${data.length}</div><div class="lbl">搭配数</div></div><div class="stat-card"><div class="num" style="color:#FFB800">${avg}</div><div class="lbl">均分</div></div>`;
+  }catch(e){}
+}
+function loadStatsLocal(){
+  const allC=getAllClothes();
+  const myC=S.clothes;
+  const outs=getOutfitsLocal();
+  let avg='-';
+  if(outs.length>0){const scores=outs.filter(o=>o.avg_score).map(o=>o.avg_score);if(scores.length>0)avg=scores.reduce((a,b)=>a+b,0)/scores.length;avg=avg.toFixed(1)}
+  document.getElementById('stats').innerHTML=`<div class="stat-card"><div class="num">${allC.length}</div><div class="lbl">总衣物</div></div><div class="stat-card"><div class="num">${myC.length}</div><div class="lbl">${S.user==='me'?'我的':'TA的'}</div></div><div class="stat-card"><div class="num">${outs.length}</div><div class="lbl">搭配数</div></div><div class="stat-card"><div class="num" style="color:#FFB800">${avg}</div><div class="lbl">均分</div></div>`;
+}
+
+// ============ RENDER WARDROBE ============
+function renderWardrobe(){
+  const c=document.getElementById('content');
+  if(S.clothes.length===0){c.innerHTML=`<div class="empty"><div class="icon">👗</div><div class="txt">衣柜还是空的，快添加衣物吧~</div></div>`;return}
+  const crus=ls('cloth_ratings')||[];
+  let h='<div class="grid2">';
+  S.clothes.forEach(item=>{
+    const crs=crus.filter(r=>r.cloth_id===item.id);
+    const cavg=crs.length>0?Math.round(crs.reduce((s,r)=>s+r.score,0)/crs.length):null;
+    h+=`<div class="cloth-card ${S.selItems.includes(item.id)?'sel':''}" onclick="${S.selItems.length>0?`toggleSel('${item.id}')`:`openClothDetail('${item.id}')`}" oncontextmenu="event.preventDefault();confirmDel('cloth','${item.id}','${item.name}')">
+      <div class="img-wrap"><img src="${item.image}" loading="lazy" onerror="this.style.display='none'"></div>
+      <div class="info"><div class="name">${item.name}</div><span class="cat-tag">${ci(item.category)} ${cn(item.category)}</span>${cavg!==null?`<span class="cat-tag" style="background:#FFF8E1;color:#E65100;margin-left:4px">${cavg}分</span>`:''}</div>
+      <button class="del-btn ${S.delMode?'show':''}" onclick="event.stopPropagation();confirmDel('cloth','${item.id}','${item.name}')">×</button>
+    </div>`;
+  });
+  h+='</div>';c.innerHTML=h;
+}
+
+// ============ RENDER OUTFITS ============
+function renderOutfits(){
+  const c=document.getElementById('content');
+  if(S.outfits.length===0){c.innerHTML=`<div class="empty"><div class="icon">🎨</div><div class="txt">还没有搭配，去衣柜挑选衣物搭配吧~</div></div>`;return}
+  let h='';
+  S.outfits.forEach(o=>{
+    h+=`<div class="outfit-card" onclick="openDetail('${o.id}')">
+      <div class="oh"><span class="on">${o.name}</span><span class="om">${o.items.length}件 · ${(o.created_at||'').split('T')[0]}</span></div>
+      <div class="outfit-thumbs">`;
+    o.items.slice(0,6).forEach(item=>{h+=`<img src="${item.image}" onerror="this.style.display='none'">`});
+    if(o.items.length>6) h+=`<div class="more">+${o.items.length-6}</div>`;
+    h+=`</div>`;
+    if(o.rating_count>0){
+      h+=`<div class="rating-row"><span class="rating-num">${Math.round(o.avg_score)}分</span><span class="rating-cnt">(${o.rating_count}人评)</span></div>`;
+    }else{h+=`<div class="nor">💬 还没人评分，点击去评分</div>`}
+    if(o.rating_details&&o.rating_details.length>0){
+      h+=`<div class="dual-r">`;
+      ['me','partner'].forEach(user=>{const r=o.rating_details.find(d=>d.rater===user);h+=`<div class="rr"><div class="rn">${user==='me'?'👩 我':'👨 TA'}</div><div class="rs">${r ? r.score + '分' : '-'}</div></div>`});
+      h+=`</div>`;
+    }
+    h+=`<div style="text-align:right;margin-top:8px"><button class="btn" style="display:inline;width:auto;padding:6px 16px;font-size:12px;background:#fff;color:#E74C3C;border:1px solid #E74C3C;border-radius:16px" onclick="event.stopPropagation();confirmDel('outfit','${o.id}','${o.name}')">删除</button></div>`;
+    h+=`</div>`;
+  });
+  c.innerHTML=h;
+}
+
+// ============ ADD CLOTH ============
+function openAdd(){
+  S.clothImg=null;S.clothCat='';S.clothOwner=S.user;
+  document.getElementById('cn').value='';document.getElementById('cnote').value='';
+  document.getElementById('fileInput').value='';
+  document.getElementById('uploadZone').innerHTML='<span class="icon">📸</span><span class="txt">点击拍照或从图库选择</span><span class="hint">JPG/PNG，不超过10MB</span>';
+  document.querySelectorAll('#catGrid .c').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('aoMe').classList.toggle('active',S.clothOwner==='me');
+  document.getElementById('aoPartner').classList.toggle('active',S.clothOwner==='partner');
+  document.getElementById('sb').textContent='添加到衣柜';document.getElementById('sb').disabled=false;
+  document.getElementById('addModal').classList.add('show');
+}
+function closeAdd(){document.getElementById('addModal').classList.remove('show')}
+function triggerUpload(){document.getElementById('fileInput').click()}
+function previewImage(input){
+  const file=input.files[0];if(!file)return;
+  if(file.size>10*1024*1024){toast('图片不能超过10MB');return}
+  S.clothImg=file;
+  const reader=new FileReader();
+  reader.onload=e=>{document.getElementById('uploadZone').innerHTML=`<img src="${e.target.result}">`};
+  reader.readAsDataURL(file);
+}
+function setCO(o){S.clothOwner=o;document.getElementById('aoMe').classList.toggle('active',o==='me');document.getElementById('aoPartner').classList.toggle('active',o==='partner')}
+
+async function submitCloth(){
+  const name=document.getElementById('cn').value.trim();
+  if(!name){toast('请输入衣物名称');return}
+  if(!S.clothCat){toast('请选择分类');return}
+  if(!S.clothImg){toast('请选择照片');return}
+  document.getElementById('sb').textContent='上传中...';document.getElementById('sb').disabled=true;
+
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    const imageBase64=e.target.result;
+    const clothData={name,category:S.clothCat,note:document.getElementById('cnote').value.trim(),owner:S.clothOwner,image:imageBase64};
+    if(S.useAPI){
+      try{const data=await apiAddCloth(clothData);if(data.id){toast('添加成功！');closeAdd();loadAll()}else toast('添加失败')}catch(ex){toast('网络错误')}
+    }else{
+      addClothLocal(clothData);toast('添加成功！');closeAdd();loadAll();
+    }
+    document.getElementById('sb').textContent='添加到衣柜';document.getElementById('sb').disabled=false;
+  };
+  reader.readAsDataURL(S.clothImg);
+}
+
+// ============ OUTFIT CREATE ============
+async function openOutfit(){
+  S.selItems=[];document.getElementById('on').value='';document.getElementById('outfitModal').classList.add('show');document.getElementById('selBar').classList.remove('show');
+  await loadPicker();
+}
+function closeOutfit(){document.getElementById('outfitModal').classList.remove('show');document.getElementById('selBar').classList.remove('show');S.selItems=[];loadAll()}
+
+async function loadPicker(){
+  const c=document.getElementById('op');
+  const all=S.useAPI?(await apiGetClothes('','')):getAllClothes();
+  if(all.length===0){c.innerHTML='<div style="text-align:center;padding:20px;color:#ccc;">衣柜还是空的，先去添加衣物吧</div>';return}
+  let h='<div class="grid2">';
+  all.forEach(item=>{
+    h+=`<div class="cloth-card ${S.selItems.includes(item.id)?'sel':''}" onclick="toggleSel('${item.id}')">
+      <div class="img-wrap"><img src="${item.image}" loading="lazy" onerror="this.style.display='none'"></div>
+      <div class="info"><div class="name">${item.name}</div><span class="cat-tag">${ci(item.category)} ${cn(item.category)}</span></div>
+    </div>`;
+  });
+  h+='</div>';c.innerHTML=h;
+}
+function toggleSel(id){
+  const idx=S.selItems.indexOf(id);
+  if(idx>=0) S.selItems.splice(idx,1);else S.selItems.push(id);
+  document.querySelectorAll('#op .cloth-card').forEach(card=>{const m=card.getAttribute('onclick')?.match(/'([^']+)'/);if(m)card.classList.toggle('sel',S.selItems.includes(m[1]))});
+  const bar=document.getElementById('selBar');
+  if(S.selItems.length>0){bar.classList.add('show');document.getElementById('sc').textContent=`已选 ${S.selItems.length} 件`}else bar.classList.remove('show');
+}
+async function saveOutfit(){
+  const name=document.getElementById('on').value.trim();
+  if(!name){toast('请输入搭配名称');return}
+  if(S.selItems.length===0){toast('请至少选择一件衣物');return}
+  if(S.useAPI){
+    try{const r=await apiAddOutfit({name,items:S.selItems});if(r.id){toast('搭配创建成功！');closeOutfit();switchTab('outfits')}else toast('创建失败')}catch(e){toast('网络错误')}
+  }else{
+    addOutfitLocal({name,items:S.selItems});toast('搭配创建成功！');closeOutfit();switchTab('outfits');
+  }
+}
+
+// ============ OUTFIT DETAIL ============
+async function openDetail(oid){
+  document.getElementById('detailModal').classList.add('show');document.getElementById('dc').innerHTML='<div style="text-align:center;padding:40px;color:#999;">加载中...</div>';
+  await loadOutfits();
+  const outfit=S.outfits.find(o=>o.id===oid);
+  if(!outfit){toast('搭配不存在');closeDetail();return}
+  let h=`<div class="modal-title">${outfit.name}</div>`;
+  h+=`<div class="detail-imgs">`;outfit.items.forEach(item=>{h+=`<img src="${item.image}" onerror="this.style.display='none'">`});h+=`</div>`;
+  h+=`<div style="font-size:12px;color:#aaa;">${outfit.items.length}件单品 · ${(outfit.created_at||'').split('T')[0]}</div>`;
+  h+=`<div class="rate-section"><div class="rst">📊 0-100分制评分</div>`;
+  ['me','partner'].forEach(user=>{
+    const ex=(outfit.rating_details||[]).find(r=>r.rater===user);
+    const curScore=ex?ex.score:'';
+    h+=`<div class="rsu">
+      <div class="rsu-hd"><span>${user==='me'?'👩 我':'👨 TA'}</span><span style="font-size:11px;color:#ccc;">滑动或输入分数</span></div>
+      <div class="score-input-row">
+        <input type="range" min="0" max="100" value="${curScore||50}" class="score-range" id="range_${user}_${oid}" oninput="syncScore('${user}','${oid}')">
+        <input type="number" min="0" max="100" value="${curScore}" placeholder="0-100" id="num_${user}_${oid}" onchange="syncRange('${user}','${oid}')">
+        <span class="sc-label">分</span>
+      </div>
+      ${ex ? `<div class="rsu-val">${ex.score}分</div>` : '<div style="text-align:center;color:#ccc;font-size:12px;margin-top:4px">未评分</div>'}
+    </div>`;
+    h+=`<div class="rsc"><input placeholder="说点什么..." value="${ex?.comment||''}" id="cmt_${user}_${oid}"></div>`;
+  });
+  h+=`</div>`;
+  if(outfit.avg_score) h+=`<div style="text-align:center;margin-top:12px;font-size:32px;font-weight:bold;color:#FF6B8A;">${Math.round(outfit.avg_score)}分</div><div style="text-align:center;font-size:12px;color:#ccc;">综合评分</div>`;
+  h+=`<button class="btn btn-p" style="margin-top:16px" onclick="submitMyRating('${oid}')">📊 提交我的评分</button>`;
+  h+=`<button class="btn btn-g" style="margin-top:8px" onclick="closeDetail()">关闭</button>`;
+  document.getElementById('dc').innerHTML=h;
+}
+function syncScore(user,oid){
+  const rv=parseInt(document.getElementById(`range_${user}_${oid}`).value);
+  document.getElementById(`num_${user}_${oid}`).value=rv;
+}
+function syncRange(user,oid){
+  let rv=parseInt(document.getElementById(`num_${user}_${oid}`).value);
+  if(isNaN(rv)) rv=0;
+  if(rv<0) rv=0; if(rv>100) rv=100;
+  document.getElementById(`num_${user}_${oid}`).value=rv;
+  document.getElementById(`range_${user}_${oid}`).value=rv;
+}
+async function rateOutfit(oid,rater){
+  const scoreEl=document.getElementById(`num_${rater}_${oid}`);
+  let score=parseInt(scoreEl.value);
+  if(isNaN(score)||score<0||score>100){toast('请输入0-100之间的分数');return}
+  const comment=document.getElementById(`cmt_${rater}_${oid}`)?.value||'';
+  if(S.useAPI){
+    try{const r=await apiRate(oid,rater,score,comment);if(r.success){toast('评分成功！');openDetail(oid);loadOutfits()}}catch(e){toast('网络错误')}
+  }else{
+    rateLocal(oid,rater,score,comment);toast('评分成功！');openDetail(oid);loadOutfits();
+  }
+}
+async function submitMyRating(oid){
+  await rateOutfit(oid, S.user);
+}
+function closeDetail(){document.getElementById('detailModal').classList.remove('show')}
+
+// ============ CLOTH DETAIL & RATING ============
+async function openClothDetail(cid){
+  document.getElementById('clothDetailModal').classList.add('show');
+  document.getElementById('cdc').innerHTML='<div style="text-align:center;padding:40px;color:#999;">加载中...</div>';
+  await loadWardrobe();
+  if(S.useAPI){
+    try{S.clothes=await apiGetClothes('','')}catch(e){}
+  }
+  const item=S.clothes.find(c=>c.id===cid)||getAllClothes().find(c=>c.id===cid);
+  if(!item){toast('衣物不存在');closeClothDetail();return}
+  const crs=S.useAPI?(await apiGetClothRatings(cid).catch(()=>[])):getClothRatings(cid);
+  const cavg=crs.length>0?Math.round(crs.reduce((s,r)=>s+r.score,0)/crs.length):null;
+  const combined=[];
+  ['me','partner'].forEach(u=>{const r=crs.find(d=>d.rater===u);combined.push({rater:u,score:r?r.score:null,comment:r?r.comment:''})});
+  let h=`<div class="modal-title">${item.name}</div>`;
+  h+=`<div style="text-align:center;margin-bottom:16px"><img src="${item.image}" style="width:100%;max-height:360px;object-fit:contain;border-radius:16px;background:#f8f8f8" onerror="this.style.display='none'"></div>`;
+  h+=`<div style="text-align:center;margin-bottom:4px"><span class="cat-tag">${ci(item.category)} ${cn(item.category)}</span></div>`;
+  if(item.note) h+=`<div style="text-align:center;font-size:12px;color:#999;margin-bottom:8px">📝 ${item.note}</div>`;
+  h+=`<div class="rate-section"><div class="rst">📊 0-100分制评分</div>`;
+  combined.forEach(cr=>{
+    const curScore=cr.score!==null?cr.score:'';
+    h+=`<div class="rsu">
+      <div class="rsu-hd"><span>${cr.rater==='me'?'👩 我':'👨 TA'}</span><span style="font-size:11px;color:#ccc;">滑动或输入分数</span></div>
+      <div class="score-input-row">
+        <input type="range" min="0" max="100" value="${curScore||50}" class="score-range" id="crange_${cr.rater}_${cid}" oninput="csyncScore('${cr.rater}','${cid}')">
+        <input type="number" min="0" max="100" value="${curScore}" placeholder="0-100" id="cnum_${cr.rater}_${cid}" onchange="csyncRange('${cr.rater}','${cid}')">
+        <span class="sc-label">分</span>
+      </div>
+      ${cr.score!==null ? `<div class="rsu-val">${cr.score}分</div>` : '<div style="text-align:center;color:#ccc;font-size:12px;margin-top:4px">未评分</div>'}
+    </div>`;
+    h+=`<div class="rsc"><input placeholder="说点什么..." value="${cr.comment||''}" id="ccmt_${cr.rater}_${cid}"></div>`;
+  });
+  h+=`</div>`;
+  if(cavg!==null) h+=`<div style="text-align:center;margin-top:12px;font-size:32px;font-weight:bold;color:#FF6B8A;">${cavg}分</div><div style="text-align:center;font-size:12px;color:#ccc;">综合评分（${crs.length}人）</div>`;
+  h+=`<button class="btn btn-p" style="margin-top:16px" onclick="submitClothRating('${cid}')">📊 提交我的评分</button>`;
+  h+=`<button class="btn btn-g" style="margin-top:8px" onclick="closeClothDetail()">关闭</button>`;
+  document.getElementById('cdc').innerHTML=h;
+}
+function csyncScore(r,cid){document.getElementById('cnum_'+r+'_'+cid).value=parseInt(document.getElementById('crange_'+r+'_'+cid).value)}
+function csyncRange(r,cid){
+  let v=parseInt(document.getElementById('cnum_'+r+'_'+cid).value);
+  if(isNaN(v)) v=0; if(v<0) v=0; if(v>100) v=100;
+  document.getElementById('cnum_'+r+'_'+cid).value=v;
+  document.getElementById('crange_'+r+'_'+cid).value=v;
+}
+async function rateCloth(cid,rater){
+  const scoreEl=document.getElementById('cnum_'+rater+'_'+cid);
+  let score=parseInt(scoreEl.value);
+  if(isNaN(score)||score<0||score>100){toast('请输入0-100之间的分数');return}
+  const comment=document.getElementById('ccmt_'+rater+'_'+cid)?.value||'';
+  if(S.useAPI){
+    try{const r=await apiRateCloth(cid,rater,score,comment);if(r.success){toast('评分成功！');openClothDetail(cid);loadAll()}}catch(e){toast('网络错误')}
+  }else{
+    rateClothLocal(cid,rater,score,comment);toast('评分成功！');openClothDetail(cid);loadAll();
+  }
+}
+async function submitClothRating(cid){await rateCloth(cid, S.user)}
+function closeClothDetail(){document.getElementById('clothDetailModal').classList.remove('show')}
+
+// ============ DELETE ============
+function showDelMode(){S.delMode=!S.delMode;document.getElementById('delToggle').textContent=S.delMode?'完成':'编辑';loadAll()}
+function confirmDel(type,id,name){S.confirmType=type;S.confirmId=id;document.getElementById('confirmMsg').textContent=`确定删除「${name}」吗？`;document.getElementById('confirmBar').classList.add('show')}
+function hideConfirm(){document.getElementById('confirmBar').classList.remove('show');S.confirmType=null;S.confirmId=null}
+async function doDelete(){
+  if(!S.confirmType)return;
+  if(S.confirmType==='cloth'){
+    if(S.useAPI) await apiDelCloth(S.confirmId);else delClothLocal(S.confirmId);
+  }else{
+    if(S.useAPI) await apiDelOutfit(S.confirmId);else delOutfitLocal(S.confirmId);
+  }
+  toast('已删除');hideConfirm();loadAll();
+}
+document.getElementById('confirmBtn').addEventListener('click',doDelete);
+
+// ============ SETTINGS & DATA MANAGEMENT ============
+function renderSettings(){
+  // Simple settings accessible via gear icon in header - or put in tab
+  // For now, show sync status
+}
+
+// ============ KEYBOARD ============
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAdd();closeOutfit();closeDetail();closeClothDetail();hideConfirm()}});
+
+// Start
+init();
+</script>
+</body>
+</html>
